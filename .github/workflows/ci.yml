@@ -1,0 +1,22 @@
+name: Databricks ETL CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  project-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify pipeline notebook
+        run: |
+          test -f Databricks_ETL_Data_Pipeline.ipynb
+          echo "Databricks ETL notebook found successfully"
