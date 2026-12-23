@@ -1,0 +1,35 @@
+
+name: Deploy Notebook to Databricks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Databricks_ETL_Data_Pipeline.ipynb'
+      - '.github/workflows/deploy-to-databricks.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Deploy notebook
+        env:
+          DATABRICKS_AUTH_TYPE: oauth-m2m
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+        run: |
+          databricks workspace import \
+            /Shared/github-actions-deployment/Databricks_ETL_Data_Pipeline \
+            --file Databricks_ETL_Data_Pipeline.ipynb \
+            --format JUPYTER \
+            --overwrite
